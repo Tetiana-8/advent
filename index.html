@@ -266,7 +266,7 @@ function lanternSvg(n){
   var V='viewBox="0 0 60 90" aria-hidden="true"';
   if(n===25){
     var pts=[],k,r,a;
-    for(k=0;k<10;k++){r=(k%2===0)?33:14;a=-Math.PI/2+k*Math.PI/5;pts.push((30+r*Math.cos(a)).toFixed(1)+","+(46+r*Math.sin(a)).toFixed(1));}
+    for(k=0;k<12;k++){r=(k%2===0)?33:19.05;a=-Math.PI/2+k*Math.PI/6;pts.push((30+r*Math.cos(a)).toFixed(1)+","+(46+r*Math.sin(a)).toFixed(1));}
     return '<svg '+V+'><circle class="halo" cx="30" cy="46" r="34"/><polygon class="body" points="'+pts.join(" ")+'"/><g class="lock"><rect x="25" y="43" width="10" height="8" rx="1.5"/><path d="M27 43 V40 a3 3 0 0 1 6 0 V43"/></g><text class="num" x="30" y="66">25</text></svg>';
   }
   return '<svg '+V+'><circle class="halo" cx="30" cy="48" r="32"/>'+
