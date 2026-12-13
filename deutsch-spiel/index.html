@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Deutsch-Spiel · Гонки зі словами</title>
+<meta name="claude:search" content="Racing word game for young children learning German. Every correct answer drives the player's car forward in a race against a rival; coins buy parts in a garage where the child designs their own car. Tasks: listen and pick a picture or written word, read, speak into the microphone, build words from letters and syllables, pick der/die/das. Bright, large buttons, Ukrainian hints.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Andika","Century Gothic","Segoe UI","Comic Sans MS",system-ui,sans-serif;background:linear-gradient(180deg,#bfe6ff 0%,#fff3d6 100%);color:#2b2b3a;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow-x:hidden}
+#app{max-width:680px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 12px 24px}
+button{font-family:inherit;cursor:pointer;border:none}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-size:19px;font-weight:700;box-shadow:0 2px 0 #0002;white-space:nowrap}
+.ibtn{background:#fff;border-radius:50%;width:46px;height:46px;font-size:23px;box-shadow:0 3px 0 #0002;flex:none}
+.ibtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0002}
+.foxrow{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+#fox{font-size:48px;line-height:1}
+#fox.hop{animation:hop .5s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-8deg)}}
+#bubble{background:#fff;border-radius:18px;padding:9px 14px;font-size:18px;font-weight:600;box-shadow:0 2px 0 #0002;flex:1;min-height:46px;display:flex;align-items:center}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px}
+.card{background:#fff;border-radius:26px;padding:16px;width:100%;box-shadow:0 4px 0 #0002;text-align:center}
+.pic{font-size:min(30vw,140px);line-height:1.1}
+.wordbig{font-size:clamp(38px,11vw,68px);font-weight:800;letter-spacing:2px;margin:4px 0}
+.ua{font-size:24px;color:#555;margin-bottom:8px}
+.big{background:#ffd23f;border-radius:50%;width:84px;height:84px;font-size:40px;box-shadow:0 5px 0 #c9a100}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a100}
+.big.mic{background:#ff5a5a;box-shadow:0 5px 0 #c93a3a;width:104px;height:104px;font-size:50px}
+.big.mic.rec{animation:pulse .7s infinite}
+.next,.btn{background:#3ecf6d;color:#fff;border-radius:20px;font-size:25px;font-weight:800;padding:13px 28px;box-shadow:0 5px 0 #25a04d;margin-top:10px}
+.next:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #25a04d}
+.btn.sec{background:#7aa7ff;box-shadow:0 5px 0 #4f78d1}
+.btn.red{background:#ff7a7a;box-shadow:0 5px 0 #d14f4f}
+.btn.gold{background:#ffb020;box-shadow:0 5px 0 #c98400}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.choices.four{grid-template-columns:repeat(2,1fr)}
+.ch{background:#fff;border-radius:22px;aspect-ratio:1/1;font-size:min(20vw,96px);box-shadow:0 5px 0 #0002;display:flex;align-items:center;justify-content:center;padding:0}
+.ch:active{transform:translateY(3px)}
+.ch.bad{background:#ffd6d6;animation:shake .4s}
+.ch.good{background:#c8f7d3;box-shadow:0 0 0 5px #3ecf6d}
+.ch[disabled]{opacity:.55}
+.wch{background:#fff;border-radius:20px;width:100%;font-size:clamp(34px,10vw,52px);font-weight:800;padding:12px 0;box-shadow:0 5px 0 #0002;margin-bottom:12px}
+.wch:active{transform:translateY(3px)}
+.wch.bad{background:#ffd6d6;animation:shake .4s}
+.wch.good{background:#c8f7d3;box-shadow:0 0 0 5px #3ecf6d}
+.wch[disabled]{opacity:.55}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.slot{border-bottom:5px solid #9aa;background:#f4f8ff;border-radius:12px 12px 4px 4px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#2b2b3a}
+.slot.on{background:#dff7e5;border-color:#3ecf6d}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tile{background:#7aa7ff;color:#fff;border-radius:16px;font-weight:800;box-shadow:0 5px 0 #4f78d1;display:flex;align-items:center;justify-content:center}
+.tile:active{transform:translateY(3px)}
+.tile.used{visibility:hidden}
+.tile.bad{background:#ff7a7a;box-shadow:0 5px 0 #d14f4f;animation:shake .4s}
+.tile.hint{animation:pulse .7s infinite;background:#ffb020;box-shadow:0 5px 0 #c98400}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.arts{display:flex;gap:10px;width:100%}
+.art{flex:1;border-radius:20px;color:#fff;font-size:min(9vw,40px);font-weight:800;padding:20px 0;box-shadow:0 5px 0 #0003}
+.art.der{background:#2979ff}.art.die{background:#e53935}.art.das{background:#2e9e4f}
+.art.bad{animation:shake .4s;opacity:.4}
+.c-der{color:#2979ff}.c-die{color:#e53935}.c-das{color:#2e9e4f}
+.sy{display:inline-block;transition:transform .15s}
+.sy.hl{transform:scale(1.25);text-decoration:underline}
+.dot{color:#bbb;font-weight:400;margin:0 1px}
+.home{text-align:center;padding-top:6px}
+.home h1{font-size:clamp(30px,9vw,46px);margin:2px 0}
+.stat{font-size:21px;margin:8px 0 14px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%}
+.al{background:#fff;border-radius:16px;padding:8px 4px;text-align:center;box-shadow:0 3px 0 #0002;font-weight:700}
+.al .e{font-size:44px}.al.m{box-shadow:0 0 0 4px #ffd23f}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal .box{background:#fff;border-radius:24px;padding:20px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal label{display:block;margin:14px 0 4px;font-weight:700}
+.modal select,.modal input[type=range]{width:100%;font-size:18px;padding:6px}
+.warn{background:#fff3cd;border-radius:14px;padding:10px 12px;font-size:15px;margin:8px 0}
+.confetti{position:fixed;top:-30px;font-size:30px;animation:fall 1.8s linear forwards;pointer-events:none;z-index:20}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.coinpop{position:fixed;left:50%;top:70px;font-size:30px;font-weight:800;color:#c98400;text-shadow:0 2px 0 #fff;pointer-events:none;z-index:30;animation:cp 1.2s ease-out forwards}
+@keyframes cp{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+/* траса */
+.track{position:relative;width:100%;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 #0003;padding:20px 0 6px}
+.deco{position:absolute;left:0;right:0;top:0;height:26px;font-size:20px;letter-spacing:14px;white-space:nowrap;overflow:hidden;opacity:.9;padding-left:6px}
+.lane{position:relative;height:50px;background:#4a4f5a;border-top:3px dashed #fff8;margin:0}
+.lane:first-of-type{border-top:none}
+.rc{position:absolute;bottom:-1px;transition:left .9s cubic-bezier(.25,1.1,.4,1)}
+.rc svg{display:block}
+.flame{position:absolute;left:-30px;top:8px;font-size:30px;display:none;transform:scaleX(-1)}
+.rc.nitro .flame{display:block;animation:pulse .2s infinite}
+.spin{transform-box:fill-box;transform-origin:center}
+.rc.go .spin{animation:spin .3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fin{position:absolute;right:0;top:20px;bottom:6px;width:30px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/15px 15px;border-left:2px solid #fff}
+.sw{width:56px;height:56px;border-radius:50%;margin:auto;border:3px solid #0003}
+.tabs{display:flex;gap:6px;overflow-x:auto;width:100%;padding:4px 2px}
+.tab{background:#fff;border-radius:14px;padding:8px 10px;font-size:15px;font-weight:700;box-shadow:0 3px 0 #0002;white-space:nowrap;flex:none}
+.tab.on{background:#ffd23f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.gi{background:#fff;border-radius:18px;padding:8px 4px;min-height:92px;box-shadow:0 4px 0 #0002;font-size:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gi.on{box-shadow:0 0 0 5px #3ecf6d}
+.gi.lock{background:#eef1f5}
+.gi .pr{font-size:16px;font-weight:700;color:#7a5c00}
+.stand{display:flex;justify-content:center;gap:10px}
+#cont{width:100%;max-width:440px;font-size:28px;animation:pop .45s}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.help{display:flex;align-items:center;gap:14px;text-align:left;margin:10px 0;font-size:21px;font-weight:600}
+.help .hi{font-size:46px;flex:none;width:64px;text-align:center}
+#bubble{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#e8b923"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+<linearGradient id="gRain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".2" stop-color="#ff9f1a"/><stop offset=".4" stop-color="#ffe600"/><stop offset=".6" stop-color="#3ecf6d"/><stop offset=".8" stop-color="#2979ff"/><stop offset="1" stop-color="#9c27b0"/></linearGradient>
+</defs></svg>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ СЛОВНИК: німецьке|артикль|картинка|переклад ============ */
+const RAW = `Mama|die|👩|мама
+Papa|der|👨|тато
+Oma|die|👵|бабуся
+Opa|der|👴|дідусь
+Baby|das|👶|немовля
+Kind|das|🧒|дитина
+Junge|der|👦|хлопчик
+Mädchen|das|👧|дівчинка
+Hund|der|🐶|собака
+Katze|die|🐱|кішка
+Maus|die|🐭|миша
+Fisch|der|🐟|риба
+Vogel|der|🐦|птах
+Kuh|die|🐮|корова
+Pferd|das|🐴|кінь
+Schaf|das|🐑|вівця
+Schwein|das|🐷|свиня
+Hase|der|🐰|заєць
+Bär|der|🐻|ведмідь
+Affe|der|🐵|мавпа
+Ente|die|🦆|качка
+Frosch|der|🐸|жаба
+Igel|der|🦔|їжак
+Fuchs|der|🦊|лисиця
+Löwe|der|🦁|лев
+Elefant|der|🐘|слон
+Biene|die|🐝|бджола
+Schlange|die|🐍|змія
+Eule|die|🦉|сова
+Wolf|der|🐺|вовк
+Huhn|das|🐔|курка
+Schnecke|die|🐌|равлик
+Spinne|die|🕷️|павук
+Tiger|der|🐯|тигр
+Panda|der|🐼|панда
+Pinguin|der|🐧|пінгвін
+Giraffe|die|🦒|жирафа
+Wal|der|🐳|кит
+Hai|der|🦈|акула
+Krebs|der|🦀|краб
+Apfel|der|🍎|яблуко
+Birne|die|🍐|груша
+Banane|die|🍌|банан
+Brot|das|🍞|хліб
+Käse|der|🧀|сир
+Ei|das|🥚|яйце
+Milch|die|🥛|молоко
+Eis|das|🍦|морозиво
+Kuchen|der|🍰|шматок торта
+Saft|der|🧃|сік
+Tomate|die|🍅|помідор
+Karotte|die|🥕|морква
+Kartoffel|die|🥔|картопля
+Erdbeere|die|🍓|полуниця
+Traube|die|🍇|виноград
+Zitrone|die|🍋|лимон
+Pizza|die|🍕|піца
+Suppe|die|🍲|суп
+Nuss|die|🥜|горіх
+Mais|der|🌽|кукурудза
+Pilz|der|🍄|гриб
+Kirsche|die|🍒|вишня
+Orange|die|🍊|апельсин
+Honig|der|🍯|мед
+Reis|der|🍚|рис
+Keks|der|🍪|печиво
+Gurke|die|🥒|огірок
+Brezel|die|🥨|крендель
+Ananas|die|🍍|ананас
+Nase|die|👃|ніс
+Ohr|das|👂|вухо
+Auge|das|👁️|око
+Mund|der|👄|рот
+Hand|die|✋|рука (кисть)
+Fuß|der|🦶|стопа
+Bein|das|🦵|нога
+Zahn|der|🦷|зуб
+Herz|das|❤️|серце
+Arm|der|💪|рука
+Sonne|die|☀️|сонце
+Mond|der|🌙|місяць
+Stern|der|⭐|зірка
+Wolke|die|☁️|хмара
+Regen|der|🌧️|дощ
+Schnee|der|❄️|сніг
+Baum|der|🌳|дерево
+Blume|die|🌸|квітка
+Blatt|das|🍃|листок
+Feuer|das|🔥|вогонь
+Wasser|das|💧|вода
+Berg|der|⛰️|гора
+Welle|die|🌊|хвиля
+Regenbogen|der|🌈|веселка
+Blitz|der|⚡|блискавка
+Erde|die|🌍|Земля
+Insel|die|🏝️|острів
+Kaktus|der|🌵|кактус
+Haus|das|🏠|будинок
+Tür|die|🚪|двері
+Bett|das|🛏️|ліжко
+Stuhl|der|🪑|стілець
+Uhr|die|⏰|годинник
+Schlüssel|der|🔑|ключ
+Buch|das|📖|книжка
+Ball|der|⚽|м'яч
+Auto|das|🚗|машина
+Bus|der|🚌|автобус
+Zug|der|🚂|потяг
+Schiff|das|🚢|корабель
+Flugzeug|das|✈️|літак
+Fahrrad|das|🚲|велосипед
+Rakete|die|🚀|ракета
+Geschenk|das|🎁|подарунок
+Telefon|das|📞|телефон
+Brille|die|👓|окуляри
+Schere|die|✂️|ножиці
+Stift|der|✏️|олівець
+Rucksack|der|🎒|рюкзак
+Krone|die|👑|корона
+Ring|der|💍|каблучка
+Glocke|die|🔔|дзвоник
+Gitarre|die|🎸|гітара
+Trommel|die|🥁|барабан
+Zelt|das|⛺|намет
+Burg|die|🏰|замок
+Kerze|die|🕯️|свічка
+Besen|der|🧹|мітла
+Brücke|die|🌉|міст
+Geige|die|🎻|скрипка
+Traktor|der|🚜|трактор
+Hammer|der|🔨|молоток
+Kamera|die|📷|фотоапарат
+Computer|der|💻|комп'ютер
+Radio|das|📻|радіо
+Schule|die|🏫|школа
+Heft|das|📓|зошит
+Tasse|die|☕|чашка
+Löffel|der|🥄|ложка
+Hut|der|🎩|капелюх
+Hose|die|👖|штани
+Socke|die|🧦|шкарпетка
+Jacke|die|🧥|куртка
+Kleid|das|👗|сукня
+Schuh|der|👟|черевик
+Schal|der|🧣|шарф
+Mütze|die|🧢|шапка
+Handschuh|der|🧤|рукавичка
+rot||🔴|червоний
+blau||🔵|синій
+grün||🟢|зелений
+gelb||🟡|жовтий
+schwarz||⚫|чорний
+weiß||⚪|білий
+braun||🟤|коричневий
+lila||🟣|фіолетовий
+orange||🟠|помаранчевий
+eins||1️⃣|один
+zwei||2️⃣|два
+drei||3️⃣|три
+vier||4️⃣|чотири
+fünf||5️⃣|п'ять
+sechs||6️⃣|шість
+sieben||7️⃣|сім
+acht||8️⃣|вісім
+neun||9️⃣|дев'ять
+zehn||🔟|десять`;
+
+const CONFLICT = [
+  ["Mama","Papa","Oma","Opa","Baby","Kind","Junge","Mädchen"],
+  ["Kuchen","Eis","Keks"],["Wasser","Welle","Regen"],["Sonne","Blitz","Feuer"],
+  ["Orange","orange"],["Hand","Arm"],["Erde","Insel"],["Fisch","Wal","Hai"]
+];
+
+/* ============ СКЛАДИ ============ */
+function syllables(word){
+  const lw=word.toLowerCase(),V=/[aeiouyäöü]/,toks=[];
+  let i=0;
+  while(i<lw.length){
+    const c=lw[i];
+    if(V.test(c)){
+      let j=i+1;
+      if(["ei","ai","au","eu","äu","ie","ee","aa","oo"].includes(lw.slice(i,i+2)))j=i+2;
+      toks.push({v:true,s:i,e:j});i=j;
+    }else{
+      let j=i+1;
+      if(lw.slice(i,i+3)==="sch")j=i+3;else if(["ch","ck","ph","th"].includes(lw.slice(i,i+2)))j=i+2;
+      toks.push({v:false,s:i,e:j});i=j;
+    }
+  }
+  const vi=toks.map((t,k)=>t.v?k:-1).filter(k=>k>=0);
+  if(vi.length<2)return[word];
+  const cuts=[];
+  for(let a=0;a<vi.length-1;a++){
+    const from=vi[a],to=vi[a+1],cl=to-from-1;
+    let b; // індекс токена, перед яким різ
+    if(cl===0)b=to;
+    else if(cl===1)b=from+1;
+    else{
+      b=to-1;
+      const l2=toks[to-1],l1=toks[to-2];
+      const s1=lw.slice(l1.s,l1.e),s2=lw.slice(l2.s,l2.e);
+      if("pbtdkgf".includes(s1)&&s1.length===1&&(s2==="l"||s2==="r"))b=to-2;
+    }
+    cuts.push(toks[b].s);
+  }
+  const out=[];let p=0;
+  cuts.forEach(c=>{out.push(word.slice(p,c));p=c});
+  out.push(word.slice(p));
+  return out.filter(x=>x.length);
+}
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry(7);
+const WORDS = RAW.trim().split("\n").map(l=>{
+  const [de,art,pic,ua]=l.split("|");
+  const w={de:de.normalize("NFC"),art,pic,ua,len:[...de].length};
+  w.syl=syllables(w.de);w.k=w.len+rnd()*0.9;return w;
+}).sort((a,b)=>a.k-b.k);
+const BYDE={};WORDS.forEach(w=>BYDE[w.de]=w);
+const TYPES=w=>["listen","hearword","read","speak","build"].concat(w.syl.length>1?["syllables"]:[]).concat(["dictate"]).concat(w.art?["article"]:[]);
+const PRAISE=["Super!","Toll!","Prima!","Sehr gut!","Richtig!","Klasse!","Bravo!"];
+const SC=["#e53935","#2979ff","#2e9e4f","#f59e0b","#8e44ad"];
+
+/* ============ ДЕТАЛІ МАШИНИ ============ */
+const BODY=[
+ {id:"red",n:"Червоний",f:"#e53935",p:0},{id:"blue",n:"Синій",f:"#1e88e5",p:0},
+ {id:"green",n:"Зелений",f:"#43a047",p:10},{id:"yellow",n:"Жовтий",f:"#fdd835",p:10},
+ {id:"orange",n:"Помаранчевий",f:"#fb8c00",p:15},{id:"purple",n:"Фіолетовий",f:"#8e24aa",p:15},
+ {id:"black",n:"Чорний",f:"#37474f",p:20},{id:"white",n:"Білий",f:"#f5f5f5",p:20},{id:"pink",n:"Рожевий",f:"#ec407a",p:20},
+ {id:"gold",n:"Золотий",f:"url(#gGold)",sw:"linear-gradient(135deg,#fff3a0,#d4a017)",p:60},
+ {id:"rainbow",n:"Веселка",f:"url(#gRain)",sw:"linear-gradient(90deg,red,orange,yellow,green,blue,violet)",p:80}];
+const SHAPEL=[{id:"sport",n:"Спорт",p:0},{id:"jeep",n:"Джип",p:30},{id:"truck",n:"Вантажівка",p:40},{id:"racer",n:"Болід",p:50}];
+const WHEELL=[{id:"classic",n:"Класика",p:0},{id:"sport",n:"Спорт",p:20},{id:"gold",n:"Золото",p:40},{id:"rainbow",n:"Веселка",p:60}];
+const SPOILL=[{id:"none",n:"Без",p:0},{id:"small",n:"Малий",p:20},{id:"big",n:"Великий",p:35}];
+const DECALL=[{id:"none",p:0},{id:"⚡",p:15},{id:"🔥",p:15},{id:"⭐",p:15},{id:"🚀",p:25},{id:"🦊",p:25},{id:"🦁",p:25},{id:"💎",p:40}];
+const DRIVL=[{id:"🙂",p:0},{id:"😎",p:10},{id:"🤠",p:15},{id:"🐶",p:20},{id:"🐱",p:20},{id:"🤖",p:25},{id:"🧑‍🚀",p:30},{id:"🦸",p:30}];
+const THEMEL=[
+ {id:"city",n:"Місто",p:0,bg:"linear-gradient(#8fd3ff,#d9f0ff)",deco:"🏢🏙️🌳🏬🏢🌳🏙️🏢🏬🌳"},
+ {id:"desert",n:"Пустеля",p:25,bg:"linear-gradient(#ffcf8a,#ffe9c2)",deco:"🌵🏜️🌵🐪🌵🏜️🌵🌵🐪🌵"},
+ {id:"forest",n:"Ліс",p:25,bg:"linear-gradient(#a6e3a1,#e1f7d9)",deco:"🌲🌳🌲🦌🌲🌳🌲🌲🌳🍄"},
+ {id:"beach",n:"Пляж",p:30,bg:"linear-gradient(#7fe0ff,#fff1c9)",deco:"🌴🏖️🌴⛱️🌊🌴🏖️🌴⛱️🌴"},
+ {id:"snow",n:"Сніг",p:30,bg:"linear-gradient(#cfe7ff,#ffffff)",deco:"❄️⛄🌲❄️⛄🌲❄️⛄🌲❄️"},
+ {id:"space",n:"Космос",p:40,bg:"linear-gradient(#1b1b4b,#4a3a8a)",deco:"🪐⭐🌙✨🚀⭐🪐✨🌟⭐"}];
+const CATS=[
+ {k:"body",ic:"🎨",n:"Колір",l:BODY},{k:"shape",ic:"🚗",n:"Кузов",l:SHAPEL},{k:"wheel",ic:"🛞",n:"Колеса",l:WHEELL},
+ {k:"spoiler",ic:"🪽",n:"Спойлер",l:SPOILL},{k:"decal",ic:"⭐",n:"Наліпка",l:DECALL},{k:"driver",ic:"🧑",n:"Водій",l:DRIVL},
+ {k:"theme",ic:"🏞️",n:"Траса",l:THEMEL}];
+const DEFCAR={body:"red",shape:"sport",wheel:"classic",spoiler:"none",decal:"none",driver:"🙂",num:7,theme:"city"};
+const SHAPES={
+ sport:{body:"M8 72 Q8 52 36 48 L66 30 Q78 24 100 24 L134 26 Q150 30 164 46 Q192 50 194 72 Z",win:"M72 34 L98 29 L98 46 L56 46 Z M104 29 L130 31 L148 46 L104 46 Z",dx:101,dy:45},
+ jeep:{body:"M8 72 L8 52 Q8 46 16 46 L54 46 L66 22 L150 22 L160 46 L186 46 Q194 48 194 56 L194 72 Z",win:"M72 27 L102 27 L102 46 L62 46 Z M108 27 L144 27 L152 46 L108 46 Z",dx:105,dy:44},
+ racer:{body:"M8 72 L8 62 L58 58 L82 44 L122 44 L134 56 L192 62 L194 72 Z",win:"",dx:102,dy:52},
+ truck:{body:"M8 72 L8 46 L84 46 L84 28 L124 28 L146 46 L194 50 L194 72 Z",win:"M92 33 L120 33 L136 46 L92 46 Z",dx:107,dy:45}};
+function hub(k){
+  if(k==="sport")return `<circle r="11" fill="#ff5252"/><path d="M-11 0H11M0-11V11M-8-8L8 8M-8 8L8-8" stroke="#fff" stroke-width="2"/><circle r="3" fill="#222"/>`;
+  if(k==="gold")return `<circle r="11" fill="url(#gGold)"/><path d="M-11 0H11M0-11V11" stroke="#7a5c00" stroke-width="2"/>`;
+  if(k==="rainbow")return `<circle r="11" fill="url(#gRain)"/><path d="M-11 0H11M0-11V11" stroke="#fff" stroke-width="2"/>`;
+  return `<circle r="10" fill="#cfd8dc"/><path d="M-10 0H10M0-10V10" stroke="#78909c" stroke-width="2"/>`;
+}
+function drawCar(c,w=200){
+  const sh=SHAPES[c.shape]||SHAPES.sport,bf=(BODY.find(b=>b.id===c.body)||BODY[0]).f;
+  const wheel=x=>`<g transform="translate(${x} 74)"><circle r="18" fill="#222"/><g class="spin">${hub(c.wheel)}</g></g>`;
+  let sp="";
+  if(c.spoiler==="small")sp=`<rect x="6" y="38" width="26" height="6" rx="2" fill="#333"/><rect x="13" y="43" width="5" height="12" fill="#333"/>`;
+  if(c.spoiler==="big")sp=`<rect x="4" y="26" width="36" height="7" rx="2" fill="#333"/><rect x="12" y="32" width="5" height="22" fill="#333"/><rect x="26" y="32" width="5" height="22" fill="#333"/>`;
+  return `<svg viewBox="0 0 200 100" width="${w}" height="${w/2}" xmlns="http://www.w3.org/2000/svg">
+  ${sp}<path d="${sh.body}" fill="${bf}" stroke="#0005" stroke-width="2"/>
+  ${sh.win?`<path d="${sh.win}" fill="#d6f2ff" stroke="#0004" stroke-width="1.5"/>`:""}
+  <text x="${sh.dx}" y="${sh.dy}" font-size="24" text-anchor="middle">${c.driver}</text>
+  <rect x="186" y="55" width="8" height="8" rx="2" fill="#ffe27a"/><rect x="6" y="58" width="6" height="8" rx="2" fill="#ff3b3b"/>
+  <circle cx="100" cy="62" r="10" fill="#fff" stroke="#0004"/><text x="100" y="67" font-size="13" font-weight="800" text-anchor="middle" fill="#222">${c.num}</text>
+  ${c.decal&&c.decal!=="none"?`<text x="152" y="67" font-size="17" text-anchor="middle">${c.decal}</text>`:""}
+  ${wheel(50)}${wheel(152)}</svg>`;
+}
+
+/* ============ СТАН ============ */
+const KEY="deutsch-spiel-v2";
+let S={rate:0.8,showUA:true,mic:true,voice:"",stars:0,coins:0,wins:0,races:0,words:{},owned:{},car:Object.assign({},DEFCAR)};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x);S.car=Object.assign({},DEFCAR,S.car||{})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(w){return S.words[w.de]||(S.words[w.de]={s:0,intro:false,fail:0,iv:1,due:0})}
+const isMastered=w=>st(w).intro&&st(w).s>=TYPES(w).length;
+const learnedCount=()=>WORDS.filter(isMastered).length;
+let sinceIntro=0,lastDe="",race=null,micBlocked=false,screen=0;
+const later=(fn,ms)=>{const id=screen;setTimeout(()=>{if(id===screen)fn()},ms)};
+const RACE_LEN=8;
+const owns=(cat,it)=>it.p===0||!!S.owned[cat+":"+it.id];
+const theme=()=>THEMEL.find(t=>t.id===S.car.theme)||THEMEL[0];
+
+/* ============ ЗВУК ============ */
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const deVoices=()=>voices.filter(v=>/^de/i.test(v.lang));
+function pickVoice(){
+  if(S.voice){const v=voices.find(v=>v.name===S.voice);if(v)return v}
+  const d=deVoices();
+  return d.find(v=>/google|natural|online|anna|helena|marlene|vicki/i.test(v.name))||d[0]||null;
+}
+function mkUtt(text,rate){const u=new SpeechSynthesisUtterance(text);u.lang="de-DE";const v=pickVoice();if(v)u.voice=v;u.rate=rate||S.rate;u.pitch=1.05;return u}
+function say(text,queue){
+  if(!("speechSynthesis" in window))return;
+  try{if(!queue)speechSynthesis.cancel();const go=()=>speechSynthesis.speak(mkUtt(text));queue?go():later(go,40)}catch(e){}
+}
+function sayWait(text,rate){
+  return new Promise(res=>{
+    if(!("speechSynthesis" in window)){setTimeout(res,600);return}
+    try{const u=mkUtt(text,rate);let d=false;const fin=()=>{if(!d){d=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2600);speechSynthesis.speak(u)}catch(e){res()}
+  });
+}
+let karaokeId=0;
+async function readAloud(w,els){
+  const id=++karaokeId;try{speechSynthesis.cancel()}catch(e){}
+  await new Promise(r=>setTimeout(r,80));
+  if(w.syl.length>1){
+    for(let i=0;i<w.syl.length;i++){
+      if(id!==karaokeId)return;
+      if(els&&els[i])els[i].classList.add("hl");
+      await sayWait(w.syl[i].toLowerCase(),S.rate*0.85);
+      if(els&&els[i])els[i].classList.remove("hl");
+    }
+  }
+  if(id!==karaokeId)return;
+  await sayWait((w.art?w.art+" ":"")+w.de);
+}
+let AC=null;
+function tone(freqs,dur=0.14,type="sine"){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+    freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);t+=dur*0.9})}catch(e){}
+}
+function vroom(big){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type="sawtooth";o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(big?420:260,t+.7);
+    g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.8)}catch(e){}
+}
+const sOk=()=>tone([660,880,1100]),sBad=()=>tone([220,180],.18,"square"),sTap=()=>tone([520],.07),sBuy=()=>tone([523,659,784,1047],.12);
+
+/* ============ УТИЛІТИ ============ */
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const artSpan=w=>w.art?`<span class="c-${w.art}">${w.art}</span> `:"";
+function wordHTML(w,dots){return w.syl.map((s,i)=>`<span class="sy" data-i="${i}" style="color:${SC[i%SC.length]}">${s}</span>`).join(dots?'<span class="dot">·</span>':"")}
+function confetti(n=18){const e=["🎉","⭐","✨","🎈","🌟","🪙"];for(let i=0;i<n;i++){const s=document.createElement("div");s.className="confetti";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+function coinPop(n){const d=document.createElement("div");d.className="coinpop";d.textContent="+"+n+" 🪙";document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function sayUa(t){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu,""));u.lang="uk-UA";const v=voices.find(v=>/^uk/i.test(v.lang));if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function bubble(t){const b=$("#bubble");if(b){b.textContent=t;b.onclick=()=>sayUa(t)}}
+function showNext(fn,label){
+  const sg=$("#stage");if(!sg||$("#cont"))return;
+  const b=document.createElement("button");b.className="next";b.id="cont";b.textContent=label||"Далі ➜";
+  b.onclick=()=>{b.disabled=true;sTap();try{speechSynthesis.cancel()}catch(e){}fn()};
+  sg.appendChild(b);try{b.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}
+}
+function hop(){const f=$("#fox");if(f){f.classList.remove("hop");void f.offsetWidth;f.classList.add("hop")}}
+function conflicts(a,b){return CONFLICT.some(g=>g.includes(a.de)&&g.includes(b.de))}
+function distractors(w,n){
+  const ok=x=>x!==w&&!conflicts(x,w);
+  let pool=shuffle(WORDS.filter(x=>ok(x)&&st(x).intro));let out=pool.slice(0,n);
+  if(out.length<n)out=out.concat(shuffle(WORDS.filter(x=>ok(x)&&!out.includes(x))).slice(0,n-out.length));
+  return out;
+}
+function similarWords(w,n){
+  const sc=x=>(x.de[0].toLowerCase()===w.de[0].toLowerCase()?2:0)+(Math.abs(x.len-w.len)<=1?1:0)+Math.random()*1.5+(st(x).intro?1:0);
+  return WORDS.filter(x=>x!==w&&!conflicts(x,w)).sort((a,b)=>sc(b)-sc(a)).slice(0,n);
+}
+function reveal(w,withPic){
+  const r=$("#reveal");
+  if(r)r.innerHTML=`${withPic?`<div class="pic" style="font-size:min(22vw,90px)">${w.pic}</div>`:""}<div class="wordbig">${artSpan(w)}${wordHTML(w)}</div>${S.showUA?`<div class="ua">${w.ua}</div>`:""}`;
+}
+
+/* ============ ЕКРАНИ ============ */
+function home(){
+  screen++;
+  try{speechSynthesis.cancel()}catch(e){}
+  karaokeId++;race=null;
+  app.innerHTML=`<div class="home">
+    <h1>🏁 Deutsch-Spiel</h1>
+    <div id="hc" style="margin:6px 0">${drawCar(S.car,Math.min(300,window.innerWidth-60))}</div>
+    <div class="stat">🪙 ${S.coins} &nbsp; 🏆 ${S.wins} &nbsp; 📚 слів: <b>${learnedCount()}</b></div>
+    <button class="btn" id="play">🏎️ Гонка!</button><br>
+    <button class="btn gold" id="gar">🔧 Гараж</button>
+    <button class="btn sec" id="alb">📚 Слова</button>
+    <button class="btn sec" id="hp">❓</button>
+    <button class="btn sec" id="set">⚙️</button>
+    <div class="warn" id="vw" style="display:none">⚠️ Для дорослих: на цьому пристрої не знайдено німецького голосу, слова озвучуватимуться неправильно. Встановіть німецьку мову синтезу мовлення (Налаштування → Мова → Синтез мовлення) або відкрийте гру в Chrome, Edge чи Safari.</div>
+  </div>`;
+  $("#play").onclick=()=>{sTap();vroom(true);if(!S.seenHelp){S.seenHelp=true;save();help(startRace)}else startRace()};
+  $("#hp").onclick=()=>help(home);
+  $("#gar").onclick=garage;$("#alb").onclick=album;$("#set").onclick=settings;
+  setTimeout(()=>{loadVoices();const w=$("#vw");if(w)w.style.display=(!deVoices().length&&voices.length)?"block":"none"},700);
+}
+
+function help(cb){
+  screen++;try{speechSynthesis.cancel()}catch(e){}
+  const steps=[["🔊","Слухай слово німецькою"],["👆","Обирай картинку, складай слово з літер, кажи вголос"],["🏎️","Правильно — твоя машина їде вперед! Три правильні поспіль — НІТРО 🔥"],["🪙","За монети купуй деталі й збирай свою машину в гаражі 🔧"]];
+  app.innerHTML=`<div class="home"><h1>Як грати? 🦊</h1><div class="card">${steps.map(s=>`<div class="help"><div class="hi">${s[0]}</div><div>${s[1]}</div></div>`).join("")}
+  <div class="warn">Натисни на підказку біля лисеняти — воно прочитає її вголос українською (якщо на пристрої є український голос).</div></div>
+  <button class="next" id="ok">Зрозуміло! ▶</button></div>`;
+  $("#ok").onclick=()=>{sTap();cb()};
+}
+
+/* --- траса --- */
+function carLeft(p){return `calc((100% - 112px - 34px) * ${Math.min(1,p/RACE_LEN)})`}
+function trackHTML(){
+  const th=theme();
+  return `<div class="track" style="background:${th.bg}"><div class="deco">${th.deco}</div>
+   <div class="lane"><div class="rc" id="rv" style="left:${carLeft(race.riv)}">${drawCar(race.rcfg,100)}</div></div>
+   <div class="lane"><div class="rc" id="me" style="left:${carLeft(race.me)}">${drawCar(S.car,100)}<span class="flame">🔥</span></div></div>
+   <div class="fin"></div></div>`;
+}
+function moveCars(nitro){
+  const me=$("#me"),rv=$("#rv");if(!me)return;
+  [me,rv].forEach(e=>e.classList.add("go"));
+  if(nitro)me.classList.add("nitro");
+  me.style.left=carLeft(race.me);rv.style.left=carLeft(race.riv);
+  setTimeout(()=>{[me,rv].forEach(e=>e.classList.remove("go","nitro"))},1000);
+}
+function randCar(){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  return {body:pick(BODY).id,shape:pick(SHAPEL).id,wheel:pick(WHEELL.slice(0,3)).id,spoiler:pick(SPOILL).id,decal:"none",driver:pick(DRIVL).id,num:1+Math.floor(Math.random()*99)};
+}
+function startRace(){
+  race={me:0,riv:0,n:0,ok:0,coins:0,streak:0,rcfg:randCar()};
+  frame();next();
+}
+function frame(){
+  app.innerHTML=`<div class="top">
+    <button class="ibtn" id="h">🏠</button>
+    <div class="pill">🪙 <span id="coins">${S.coins}</span></div>
+    <div class="pill">⭐ <span id="stars">${S.stars}</span></div>
+    <button class="ibtn" id="g">🔧</button>
+  </div>
+  ${race?trackHTML():""}
+  <div class="foxrow"><div id="fox">🦊</div><div id="bubble"></div></div>
+  <div id="stage"></div>`;
+  $("#h").onclick=home;$("#g").onclick=garage;
+}
+function updHud(){const a=$("#stars"),b=$("#coins");if(a)a.textContent=S.stars;if(b)b.textContent=S.coins}
+
+/* ============ ВИБІР ЗАВДАННЯ ============ */
+function activeWords(){return WORDS.filter(w=>st(w).intro&&!isMastered(w))}
+function chooseNext(){
+  const act=activeWords(),nw=WORDS.find(w=>!st(w).intro);
+  if(nw&&(act.length<2||(act.length<4&&sinceIntro>=3))){sinceIntro=0;return{kind:"intro",w:nw}}
+  sinceIntro++;
+  const mast=WORDS.filter(isMastered),due=mast.filter(w=>st(w).due<=Date.now());
+  if(mast.length&&(act.length===0||(due.length&&Math.random()<0.25))){
+    const pool=(due.length?due:mast).slice().sort((a,b)=>st(a).due-st(b).due).slice(0,6);
+    const w=shuffle(pool).find(x=>x.de!==lastDe)||pool[0];
+    const types=TYPES(w).filter(t=>t!=="read");
+    return{kind:"task",w,type:types[Math.floor(Math.random()*types.length)],review:true};
+  }
+  let cands=act.filter(w=>w.de!==lastDe);if(!cands.length)cands=act;
+  const wt=cands.map(w=>1+(TYPES(w).length-st(w).s)+(st(w).fail?2:0));
+  let r=Math.random()*wt.reduce((a,b)=>a+b,0),i=0;
+  for(;i<cands.length;i++){r-=wt[i];if(r<=0)break}
+  const w=cands[Math.min(i,cands.length-1)];
+  return{kind:"task",w,type:TYPES(w)[st(w).s],review:false};
+}
+function next(){
+  screen++;
+  if(!race)return startRace();
+  const t=chooseNext();
+  if(t.kind==="intro")return introScreen(t.w);
+  lastDe=t.w.de;
+  switch(t.type){
+    case "listen":return pickTask(t,false);
+    case "read":return pickTask(t,true);
+    case "hearword":return hearWordTask(t);
+    case "speak":return speakTask(t);
+    case "build":return buildTask(t,false);
+    case "syllables":return syllableTask(t);
+    case "dictate":return buildTask(t,true);
+    case "article":return articleTask(t);
+  }
+}
+
+/* ============ ЗАВЕРШЕННЯ ЗАВДАННЯ + ГОНКА ============ */
+function finish(t,mistake){
+  const w=t.w,s=st(w);let justMastered=false,nitro=false;
+  if(!mistake)S.stars++;
+  if(t.review){
+    if(!mistake){s.iv=Math.min(30,(s.iv||1)*2);s.due=Date.now()+s.iv*864e5}
+    else{s.s=Math.min(s.s,2);s.iv=1;s.fail=0;s.due=Date.now()+864e5}
+  }else{
+    if(!mistake){s.s++;s.fail=0;if(s.s>=TYPES(w).length){s.iv=1;s.due=Date.now()+864e5;justMastered=true}}
+    else{s.fail=(s.fail||0)+1;if(s.fail>=2){s.s=Math.max(0,s.s-1);s.fail=0}}
+  }
+  // монети
+  let coins=mistake?1:2;if(justMastered)coins+=10;
+  S.coins+=coins;race.coins+=coins;race.n++;if(!mistake)race.ok++;
+  // гонка
+  let step=mistake?0.5:1;
+  if(!mistake){race.streak++;if(race.streak>=3){step+=0.5;nitro=true;race.streak=0}}else race.streak=0;
+  race.me=Math.min(RACE_LEN,race.me+step);
+  race.riv=Math.min(RACE_LEN,race.riv+0.5+Math.random()*0.25);
+  save();updHud();coinPop(coins);moveCars(nitro);vroom(nitro);
+  if(!mistake){
+    sOk();hop();
+    if(justMastered){confetti(26);bubble("Слово вивчено! 🏆 +10 🪙");say("Wunderbar!",true)}
+    else if(nitro){bubble("НІТРО! 🔥🔥🔥 Серія!");say("Super!",true)}
+    else{bubble(PRAISE[Math.floor(Math.random()*PRAISE.length)]+" ✔");say(PRAISE[Math.floor(Math.random()*PRAISE.length)],true)}
+  }else{bubble("Не страшно! Повторимо ще 💪");say("Noch einmal!",true)}
+  const over=race.me>=RACE_LEN||race.riv>=RACE_LEN;
+  const rb=race;later(()=>showNext(over?raceEnd:next,over?"🏁 Фініш! ➜":"Далі ➜"),900);
+}
+function affordable(){
+  for(const c of CATS)for(const it of c.l)if(!owns(c.k,it)&&it.p<=S.coins)return true;
+  return false;
+}
+function raceEnd(){
+  screen++;
+  const win=race.me>=RACE_LEN;
+  const bonus=win?25:5;S.coins+=bonus;S.races++;if(win)S.wins++;save();updHud();
+  if(win){confetti(40);say("Gewonnen! Super!")}else say("Fast geschafft! Noch einmal!");
+  bubble(win?"Ти переміг! 🏆":"Майже! Спробуй ще 💪");
+  $("#stage").innerHTML=`<div class="card">
+    <div style="font-size:70px">${win?"🏆":"🥈"}</div>
+    ${drawCar(S.car,Math.min(260,window.innerWidth-80))}
+    <div class="stat">✔ правильно: <b>${race.ok}</b> з ${race.n}<br>🪙 за гонку: <b>${race.coins}</b> + бонус <b>${bonus}</b></div>
+    ${affordable()?`<div class="warn">🔧 У тебе вистачає монет на нову деталь для машини!</div>`:""}
+    <button class="next" id="again">🏎️ Ще гонка</button><br>
+    <button class="btn gold" id="gar">🔧 Гараж</button>
+    <button class="btn sec" id="hm">🏠</button></div>`;
+  $("#again").onclick=()=>{sTap();vroom(true);startRace()};$("#gar").onclick=garage;$("#hm").onclick=home;
+}
+
+/* ============ ЗНАЙОМСТВО ============ */
+function introScreen(w){
+  const s=st(w);s.intro=true;s.s=0;save();lastDe=w.de;
+  bubble("Нове слово! Слухай і дивись 👂👀");
+  $("#stage").innerHTML=`<div class="card">
+    <div class="pic">${w.pic}</div>
+    <div class="wordbig" id="ww">${artSpan(w)}${wordHTML(w,true)}</div>
+    ${S.showUA?`<div class="ua">${w.ua}</div>`:""}
+    <button class="big" id="sp">🔊</button><br>
+    <button class="next" id="nx">Далі ➜</button></div>`;
+  const els=()=>[...document.querySelectorAll("#ww .sy")];
+  const go=()=>readAloud(w,els());
+  $("#sp").onclick=go;
+  els().forEach((e,i)=>e.onclick=()=>{karaokeId++;say(w.syl[i].toLowerCase())});
+  $("#nx").onclick=()=>{karaokeId++;sTap();next()};
+  later(go,300);
+}
+
+/* ============ СЛУХ/ТЕКСТ → КАРТИНКА ============ */
+function pickTask(t,read){
+  const w=t.w,n=t.review?4:3;
+  const opts=shuffle([w].concat(distractors(w,n-1)));
+  let mistake=false,over=false;
+  bubble(read?"Прочитай слово і знайди картинку 👀":"Послухай і знайди картинку 👂");
+  $("#stage").innerHTML=`<div class="card">
+    ${read?`<div class="wordbig">${wordHTML(w)}</div>`:""}
+    <button class="big" id="sp">🔊</button><div id="reveal"></div></div>
+    <div class="choices ${n===4?"four":""}">${opts.map((o,i)=>`<button class="ch" data-i="${i}">${o.pic}</button>`).join("")}</div>`;
+  const spk=()=>say(w.de);$("#sp").onclick=spk;if(!read)later(spk,300);
+  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>{
+    if(over)return;const o=opts[+b.dataset.i];
+    if(o===w){over=true;b.classList.add("good");document.querySelectorAll(".ch").forEach(x=>{if(x!==b)x.disabled=true});say((w.art?w.art+" ":"")+w.de);reveal(w);finish(t,mistake)}
+    else{mistake=true;b.classList.add("bad");b.disabled=true;sBad();bubble("Спробуй ще 🙂");later(spk,500)}
+  });
+}
+
+/* ============ СЛУХ → ПРАВИЛЬНЕ СЛОВО (без картинки) ============ */
+function hearWordTask(t){
+  const w=t.w,opts=shuffle([w].concat(similarWords(w,2)));
+  let mistake=false,over=false;
+  bubble("Послухай і знайди слово 👂🔤");
+  $("#stage").innerHTML=`<div class="card"><button class="big" id="sp">🔊</button><div id="reveal"></div></div>
+    <div style="width:100%">${opts.map((o,i)=>`<button class="wch" data-i="${i}">${o.de}</button>`).join("")}</div>`;
+  const spk=()=>say(w.de);$("#sp").onclick=spk;later(spk,300);
+  document.querySelectorAll(".wch").forEach(b=>b.onclick=()=>{
+    if(over)return;const o=opts[+b.dataset.i];
+    if(o===w){over=true;b.classList.add("good");document.querySelectorAll(".wch").forEach(x=>{if(x!==b)x.disabled=true});say((w.art?w.art+" ":"")+w.de);reveal(w,true);finish(t,mistake)}
+    else{mistake=true;b.classList.add("bad");b.disabled=true;sBad();bubble("Прочитай уважно ще раз 🙂");later(spk,500)}
+  });
+}
+
+/* ============ ГОВОРИМО ============ */
+const normS=s=>s.toLowerCase().normalize("NFC").replace(/ß/g,"ss").replace(/[^a-zäöü\s]/g,"").trim();
+function lev(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function speechOk(alts,w){
+  const target=normS(w.de);
+  return alts.some(a=>{const n=normS(a);return n===target||n.split(/\s+/).some(tk=>tk===target||(target.length>=4&&lev(tk,target)<=1)||(target.length>=7&&lev(tk,target)<=2))});
+}
+function speakTask(t){
+  const w=t.w,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const useMic=!!SR&&S.mic&&!micBlocked;
+  let fails=0,over=false,rec=null;
+  bubble(useMic?"Натисни 🎤 і скажи слово вголос!":"Скажи слово вголос! 🗣️");
+  $("#stage").innerHTML=`<div class="card">
+    <div class="pic" style="font-size:min(26vw,110px)">${w.pic}</div>
+    <div class="wordbig">${artSpan(w)}${wordHTML(w)}</div>
+    ${S.showUA?`<div class="ua">${w.ua}</div>`:""}
+    <button class="big" id="sp">🔊</button>
+    ${useMic?`<button class="big mic" id="mic">🎤</button>`:`<br><button class="next" id="said">🗣️ Я сказав!</button>`}
+    <div class="hear" id="hr"></div><div id="reveal"></div></div>`;
+  const model=()=>say(w.de);$("#sp").onclick=model;later(model,300);
+  const win=()=>{if(over)return;over=true;try{rec&&rec.abort()}catch(e){}say((w.art?w.art+" ":"")+w.de);finish(t,false)};
+  if(!useMic){$("#said").onclick=()=>{sTap();win()};return}
+  const mic=$("#mic"),hr=$("#hr");
+  mic.onclick=()=>{
+    if(over)return;
+    try{speechSynthesis.cancel()}catch(e){}
+    let done=false;
+    const fail=(why)=>{
+      if(done||over)return;done=true;mic.classList.remove("rec");
+      if(why==="not-allowed"||why==="service-not-allowed"||why==="audio-capture"){
+        micBlocked=true;hr.textContent="Мікрофон недоступний. Просто скажи слово вголос 🗣️";
+        mic.outerHTML=`<br><button class="next" id="said">🗣️ Я сказав!</button>`;$("#said").onclick=()=>{sTap();win()};return}
+      fails++;
+      if(why==="no-speech"||why==="nospeech")hr.textContent="Я нічого не почув. Спробуй голосніше 🎤";
+      else hr.textContent="Майже! Послухай ще раз і повтори 🎤";
+      sBad();
+      if(fails>=2){hr.textContent="Нічого, гарна спроба! Слухай, як правильно 👂";over=true;later(()=>{say((w.art?w.art+" ":"")+w.de);finish(t,false)},500)}
+      else later(model,500);
+    };
+    try{
+      rec=new SR();rec.lang="de-DE";rec.maxAlternatives=6;rec.interimResults=false;rec.continuous=false;
+      rec.onresult=e=>{if(done)return;const alts=[];for(const r of e.results)for(let i=0;i<r.length;i++)alts.push(r[i].transcript);
+        if(speechOk(alts,w)){done=true;mic.classList.remove("rec");hr.textContent="Ти сказав: "+alts[0];win()}else fail("nomatch")};
+      rec.onerror=e=>fail(e.error);rec.onend=()=>fail("nospeech");
+      mic.classList.add("rec");hr.textContent="🎤 Слухаю…";rec.start();
+    }catch(e){fail("not-allowed")}
+  };
+}
+
+/* ============ СКЛАДАННЯ (літери / склади) ============ */
+function assemble(t,o){
+  const w=t.w,units=o.units,n=units.length;
+  let tiles=units.map((c,i)=>({c,used:false,col:SC[i%SC.length]}));
+  (o.extra||[]).forEach(c=>tiles.push({c,used:false,col:"#7aa7ff"}));
+  let arr,k=0;do{arr=shuffle(tiles);k++}while(k<8&&!o.extra&&n>1&&arr.map(x=>x.c).join("|")===units.join("|"));
+  tiles=arr;
+  const avail=Math.min(680,window.innerWidth)-60;
+  const sw=o.syl?0:Math.max(34,Math.min(60,Math.floor(avail/n)-6));
+  const tw=Math.max(44,Math.min(64,Math.floor(avail/Math.min(tiles.length,6))-10));
+  let pos=0,wrong=0,mistake=false,over=false;
+  bubble(o.msg);
+  $("#stage").innerHTML=`<div class="card">
+    ${o.pic?`<div class="pic" style="font-size:min(24vw,110px)">${w.pic}</div>`:""}
+    <button class="big" id="sp">🔊</button>
+    <div class="slots">${units.map(()=>o.syl?`<div class="slot" style="min-width:78px;height:64px;font-size:30px;padding:0 10px"></div>`:`<div class="slot" style="width:${sw}px;height:${sw+8}px;font-size:${Math.round(sw*.72)}px"></div>`).join("")}</div>
+    <div id="reveal"></div>
+    <div class="tiles">${tiles.map((x,i)=>o.syl?`<button class="tile" data-i="${i}" style="background:${x.col};box-shadow:0 5px 0 #0003;min-width:78px;height:64px;font-size:30px;padding:0 14px">${x.c}</button>`:`<button class="tile" data-i="${i}" style="width:${tw}px;height:${tw}px;font-size:${Math.round(tw*.62)}px">${x.c}</button>`).join("")}</div></div>`;
+  const spk=()=>say(w.de);$("#sp").onclick=spk;later(spk,300);
+  const slots=[...document.querySelectorAll(".slot")],tileEls=[...document.querySelectorAll(".tile")];
+  const hint=()=>{tileEls.forEach(e=>e.classList.remove("hint"));const i=tiles.findIndex(x=>!x.used&&x.c===units[pos]);if(i>=0)tileEls[i].classList.add("hint")};
+  tileEls.forEach((el,i)=>el.onclick=()=>{
+    if(over||tiles[i].used)return;
+    if(tiles[i].c===units[pos]){
+      tiles[i].used=true;el.classList.add("used");el.classList.remove("hint");
+      slots[pos].textContent=units[pos];slots[pos].classList.add("on");
+      if(o.syl){slots[pos].style.color=SC[pos%SC.length];say(units[pos].toLowerCase())}else sTap();
+      pos++;wrong=0;
+      if(pos===n){over=true;tileEls.forEach(e=>e.classList.remove("hint"));later(()=>say((w.art?w.art+" ":"")+w.de),o.syl?700:0);reveal(w);finish(t,mistake)}
+    }else{
+      mistake=true;wrong++;sBad();el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),450);
+      bubble(wrong>=2?"Подивись на жовту плитку 👇":"Спробуй іншу 🙂");
+      if(wrong>=2)hint();
+    }
+  });
+}
+function buildTask(t,dictate){
+  const chars=[...t.w.de];let extra=null;
+  if(dictate){const have=new Set(chars.map(c=>c.toLowerCase()));extra=shuffle([..."aeinrstdlmobghuwkpzf"].filter(c=>!have.has(c))).slice(0,chars.length<=4?2:3)}
+  assemble(t,{units:chars,extra,pic:!dictate,msg:dictate?"Послухай і напиши слово ✍️":"Склади слово з літер 🔤"});
+}
+function syllableTask(t){
+  assemble(t,{units:t.w.syl,syl:true,pic:true,msg:"Склади слово зі складів 🧩"});
+}
+
+/* ============ АРТИКЛЬ ============ */
+function articleTask(t){
+  const w=t.w;let mistake=false,over=false;
+  bubble("der, die чи das? 🎨");
+  $("#stage").innerHTML=`<div class="card">
+    <div class="pic" style="font-size:min(28vw,120px)">${w.pic}</div>
+    <div class="wordbig" id="wd">${wordHTML(w)}</div>
+    <button class="big" id="sp">🔊</button><div id="reveal"></div></div>
+    <div class="arts">${["der","die","das"].map(a=>`<button class="art ${a}" data-a="${a}">${a}</button>`).join("")}</div>`;
+  const spk=()=>say(w.de);$("#sp").onclick=spk;later(spk,300);
+  document.querySelectorAll(".art").forEach(b=>b.onclick=()=>{
+    if(over)return;
+    if(b.dataset.a===w.art){over=true;$("#wd").remove();say(w.art+" "+w.de);reveal(w);document.querySelectorAll(".art").forEach(x=>{if(x!==b)x.style.opacity=.3});finish(t,mistake)}
+    else{mistake=true;b.classList.add("bad");b.disabled=true;sBad();bubble("Спробуй інший 🙂")}
+  });
+}
+
+/* ============ ГАРАЖ ============ */
+let gtab="body",gmsg="";
+function garage(){
+  screen++;
+  try{speechSynthesis.cancel()}catch(e){}
+  karaokeId++;
+  const cat=CATS.find(c=>c.k===gtab);
+  const cell=it=>{
+    const own=owns(cat.k,it),on=String(S.car[cat.k])===String(it.id);
+    let pv="";
+    if(cat.k==="body")pv=`<div class="sw" style="background:${it.sw||it.f}"></div>`;
+    else if(cat.k==="shape"||cat.k==="spoiler")pv=drawCar(Object.assign({},S.car,{[cat.k]:it.id,num:S.car.num}),88);
+    else if(cat.k==="wheel")pv=`<svg viewBox="-22 -22 44 44" width="56" height="56"><circle r="19" fill="#222"/>${hub(it.id)}</svg>`;
+    else if(cat.k==="theme")pv=`<div class="sw" style="background:${it.bg};border-radius:14px;width:76px;height:50px;font-size:20px;overflow:hidden">${it.deco.slice(0,6)}</div>`;
+    else pv=it.id==="none"?"🚫":it.id;
+    return `<button class="gi ${on?"on":""} ${own?"":"lock"}" data-id="${it.id}">${pv}<div class="pr">${own?(on?"✔":(it.n||"")):"🔒 "+it.p+" 🪙"}</div></button>`;
+  };
+  app.innerHTML=`<div class="top"><button class="ibtn" id="h">🏠</button><div class="pill">🪙 <span id="gc">${S.coins}</span></div><button class="btn" id="go" style="margin:0;padding:8px 16px;font-size:20px">🏎️ Гонка</button></div>
+   <div class="card" style="padding:10px"><div id="prev" style="background:${theme().bg};border-radius:16px;padding:10px 0">${drawCar(S.car,Math.min(320,window.innerWidth-60))}</div>
+    <div class="stand" style="margin-top:8px;align-items:center"><span style="font-weight:700">№</span><button class="ibtn" id="nm">−</button><b style="font-size:26px;min-width:36px" id="nv">${S.car.num}</b><button class="ibtn" id="np">+</button></div></div>
+   <div class="tabs" style="margin-top:10px">${CATS.map(c=>`<button class="tab ${c.k===gtab?"on":""}" data-k="${c.k}">${c.ic} ${c.n}</button>`).join("")}</div>
+   <div class="hear" id="gm" style="text-align:center;min-height:26px">${gmsg}</div>
+   <div class="grid">${cat.l.map(cell).join("")}</div>`;
+  $("#h").onclick=home;$("#go").onclick=()=>{vroom(true);startRace()};
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{gtab=b.dataset.k;gmsg="";garage()});
+  $("#nm").onclick=()=>{S.car.num=S.car.num<=1?99:S.car.num-1;save();garage()};
+  $("#np").onclick=()=>{S.car.num=S.car.num>=99?1:S.car.num+1;save();garage()};
+  document.querySelectorAll(".gi").forEach(b=>b.onclick=()=>{
+    const it=cat.l.find(x=>String(x.id)===b.dataset.id);
+    if(!owns(cat.k,it)){
+      if(S.coins<it.p){sBad();gmsg=`Ще треба ${it.p-S.coins} 🪙 — вигравай гонки! 🏁`;return garage()}
+      S.coins-=it.p;S.owned[cat.k+":"+it.id]=1;sBuy();confetti(10);gmsg="Нова деталь! 🎉"
+    }else gmsg="";
+    S.car[cat.k]=it.id;save();garage();
+  });
+}
+
+/* ============ АЛЬБОМ ============ */
+function album(){
+  screen++;
+  const list=WORDS.filter(w=>st(w).intro);
+  app.innerHTML=`<div class="top"><button class="ibtn" id="h">🏠</button><div class="pill">📚 ${learnedCount()} / ${WORDS.length}</div><span style="width:46px"></span></div>
+  <div class="album">${list.length?list.map(w=>`<div class="al ${isMastered(w)?"m":""}" data-d="${w.de}"><div class="e">${w.pic}</div>${artSpan(w)}${wordHTML(w)}</div>`).join(""):"<div class='card'>Тут з'являтимуться слова, які ти вже бачив(-ла) 🦊</div>"}</div>`;
+  $("#h").onclick=home;
+  document.querySelectorAll(".al").forEach(el=>el.onclick=()=>{const w=BYDE[el.dataset.d];readAloud(w,[...el.querySelectorAll(".sy")])});
+}
+
+/* ============ НАЛАШТУВАННЯ (для дорослих) ============ */
+let resetArmed=false;
+function settings(){
+  loadVoices();const dv=deVoices();
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="box"><h2 style="margin-top:0">⚙️ Для дорослих</h2>
+  <label>Швидкість мовлення: <span id="rv">${S.rate}</span></label>
+  <input type="range" id="rt" min="0.5" max="1.1" step="0.05" value="${S.rate}">
+  <label>Німецький голос</label>
+  <select id="vs"><option value="">(автоматично)</option>${(dv.length?dv:voices).map(v=>`<option value="${v.name}" ${v.name===S.voice?"selected":""}>${v.name} (${v.lang})</option>`).join("")}</select>
+  ${dv.length?"":`<div class="warn">Німецького голосу на пристрої не знайдено. Встановіть німецьку мову в налаштуваннях синтезу мовлення.</div>`}
+  <label><input type="checkbox" id="ua" ${S.showUA?"checked":""}> показувати переклад українською</label>
+  <label><input type="checkbox" id="mc" ${S.mic?"checked":""}> завдання «скажи слово» з розпізнаванням мовлення (потрібен дозвіл на мікрофон; без нього дитина просто каже вголос)</label>
+  <div style="margin-top:14px"><button class="btn sec" id="tst" style="font-size:20px;padding:10px 18px">🔊 Перевірити голос</button></div>
+  <div style="margin-top:14px"><button class="btn red" id="rs" style="font-size:20px;padding:10px 18px">Скинути вивчені слова</button></div>
+  <div style="margin-top:14px;text-align:right"><button class="btn" id="ok" style="font-size:20px;padding:10px 24px">Готово</button></div></div>`;
+  document.body.appendChild(m);resetArmed=false;
+  $(".modal #rt").oninput=e=>{S.rate=+e.target.value;$("#rv").textContent=S.rate;save()};
+  $(".modal #vs").onchange=e=>{S.voice=e.target.value;save()};
+  $(".modal #ua").onchange=e=>{S.showUA=e.target.checked;save()};
+  $(".modal #mc").onchange=e=>{S.mic=e.target.checked;micBlocked=false;save()};
+  $(".modal #tst").onclick=()=>say("der Hund. Guten Tag! Ich heiße Fuchs.");
+  $(".modal #rs").onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent="Точно? Натисніть ще раз"}else{S.words={};save();m.remove();home()}};
+  $(".modal #ok").onclick=()=>{m.remove()};
+}
+
+home();
+</script>
+</body>
+</html>
